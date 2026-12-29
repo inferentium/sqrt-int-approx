@@ -1,0 +1,43 @@
+cff-version: 1.2.0
+message: "If this code is used in academic work, please cite the article given below."
+title: "Approximation of the floating-point square root with integer arithmetic: reference implementation"
+type: software
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-29"
+authors:
+  - family-names: Sitek
+    given-names: Michal
+    orcid: "https://orcid.org/0009-0005-1893-6063"
+  - family-names: Deelman
+    given-names: Ewa
+    orcid: "https://orcid.org/0000-0001-5106-503X"
+  - family-names: Gepner
+    given-names: Pawel
+    orcid: "https://orcid.org/0000-0003-0004-1729"
+  - family-names: Moroz
+    given-names: Leonid
+    orcid: "https://orcid.org/0000-0003-4131-309X"
+  - family-names: Wegrzyn
+    given-names: Mariusz
+    orcid: "https://orcid.org/0000-0002-6938-2954"
+  - family-names: Nowakowski
+    given-names: Grzegorz
+    orcid: "https://orcid.org/0000-0002-3086-0947"
+preferred-citation:
+  type: article
+  title: "Approximation of the Floating-Point Square Root with Integer Arithmetic"
+  status: submitted
+  authors:
+    - family-names: Sitek
+      given-names: Michal
+    - family-names: Deelman
+      given-names: Ewa
+    - family-names: Gepner
+      given-names: Pawel
+    - family-names: Moroz
+      given-names: Leonid
+    - family-names: Wegrzyn
+      given-names: Mariusz
+    - family-names: Nowakowski
+      given-names: Grzegorz
