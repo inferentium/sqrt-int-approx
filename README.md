@@ -8,7 +8,8 @@ approximation algorithms described in the article
 > (submitted).
 
 The algorithms compute an approximation of $\sqrt{x}$ for IEEE 754
-single-precision (binary32) arguments by means of integer operations only:
+single-precision (binary32) arguments, with one variant for half-precision
+(binary16) arguments, by means of integer operations only:
 integer additions and multiplications, bit shifts and bit masking. No
 floating-point unit is required, which makes the code suitable both for
 microcontrollers without a floating-point unit and for FPGAs, where the same
@@ -33,12 +34,14 @@ subinterval, scaled by a power of two and rounded to the nearest integer.
 | `SQRT_P2_8i_neq`  | 8, non-equal (geometric)     | $-1.0303\cdot10^{-5}$ | $1.0362\cdot10^{-5}$ | $7.0811\cdot10^{-6}$ | 16.56 |
 | `SQRT_P2_8i_eq`   | 8, equal                     | $-2.1803\cdot10^{-5}$ | $2.1815\cdot10^{-5}$ | $9.1025\cdot10^{-6}$ | 15.48 |
 | `SQRT_P2_96i_eq`  | 96, equal (halved step on $[1,1.5)$ and $[2,3)$) | $-6.8130\cdot10^{-8}$ | $7.0004\cdot10^{-8}$ | $2.5658\cdot10^{-8}$ | 23.77 |
+| `SQRT_P2_2h_bits` | 2 (half precision, binary16) | $-1.3536\cdot10^{-3}$ | $2.2916\cdot10^{-3}$ | $7.9958\cdot10^{-4}$ | 8.77 |
 
 The relative error is defined as $\sigma = (y-\sqrt{x})/\sqrt{x}$, where $y$
 is the result of the algorithm and the reference $\sqrt{x}$ is computed in
 double precision; the number of correct bits is $-\log_2 \max|\sigma|$. The
 values above were obtained by exhaustive testing over all $2^{24}$
-single-precision numbers in $[1,4)$. Since the algorithms use integer
+single-precision numbers in $[1,4)$ and, for the half-precision variant, over
+all $2^{11}$ binary16 numbers in $[1,4)$. Since the algorithms use integer
 operations only, their results are bit-exact and do not depend on the
 processor on which the tests are run.
 
@@ -64,13 +67,23 @@ cc -O2 -std=c99 -o test_exhaustive tests/test_exhaustive.c src/sqrt_int.c -lm
 #include "sqrt_int.h"
 
 float y = SQRT_P2_8i_neq(2.0f);   /* approximately 1.41421 */
+
+/* half precision: argument and result as binary16 bit patterns */
+uint16_t h = SQRT_P2_2h_bits(0x4000);   /* 0x4000 = 2.0, result about 1.414 */
 ```
+
+For compilers that provide the `_Float16` type (e.g. GCC 12 or later on
+x86-64 and AArch64), a wrapper `_Float16 SQRT_P2_2h(_Float16 x)` is compiled
+when the macro `SQRT_INT_WITH_FLOAT16` is defined.
 
 ## Limitations
 
 - Only normalised positive arguments are accepted. Zero, subnormal numbers,
   infinities and NaNs are not handled and, if required, have to be filtered
   by an additional check before the call.
+- For the half-precision variant the mask `0x07ff` extracts the mantissa
+  together with the least significant bit of the exponent, in the same way as
+  the mask `0x00ffffff` in the single-precision variants.
 - The results are not correctly rounded in the sense of IEEE 754; the
   accuracy is selected by the choice of the function.
 - The products of the mantissa and the coefficients are computed in 64-bit

@@ -224,3 +224,44 @@ float SQRT_P2_96i_eq(float x)
     memcpy(&y, &i, sizeof y);
     return y;
 }
+
+/* ------------------------------------------------------------------------ */
+/* SQRT_P2_2h: half-precision (IEEE 754 binary16) analogue of SQRT_P2_2i,    */
+/* one quadratic polynomial on each of the intervals [1,2) and [2,4).        */
+/* The argument and the result are passed as 16-bit bit patterns, so that    */
+/* the function does not depend on compiler support for a half type.         */
+/* ------------------------------------------------------------------------ */
+uint16_t SQRT_P2_2h_bits(uint16_t x)
+{
+    uint16_t i, i_mx, i_exp;
+    const unsigned s = 10;
+
+    i = x;
+    i_exp = i & 0x7c00u;
+    i_mx  = i & 0x07ffu;
+
+    if (i_mx >= 0x0400u) {              /* [1, 2) */
+        i_exp = (uint16_t)((i_exp + 0x3c00u) >> 1);
+        i = (uint16_t)(645 - (int32_t)((74 * (int32_t)i_mx) >> s));
+        i = (uint16_t)(-570 + (int32_t)((i * (int32_t)i_mx) >> s));
+    } else {                            /* [2, 4) */
+        i_exp = (uint16_t)((i_exp + 0x3800u) >> 1);
+        i = (uint16_t)(702 - (int32_t)((105 * (int32_t)i_mx) >> s));
+        i = (uint16_t)(425 + (int32_t)((i * (int32_t)i_mx) >> s));
+    }
+
+    return (uint16_t)(i_exp | i);
+}
+
+#ifdef SQRT_INT_WITH_FLOAT16
+_Float16 SQRT_P2_2h(_Float16 x)
+{
+    uint16_t b;
+    _Float16 y;
+
+    memcpy(&b, &x, sizeof b);
+    b = SQRT_P2_2h_bits(b);
+    memcpy(&y, &b, sizeof y);
+    return y;
+}
+#endif
